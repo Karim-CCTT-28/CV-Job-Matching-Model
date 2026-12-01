@@ -1,0 +1,7 @@
+.venv/
+Encoded/
+Explore_data/
+.ipynb_checkpoints/
+data/
+__pycache__/
+*.pyc
