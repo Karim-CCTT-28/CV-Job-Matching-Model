@@ -1,0 +1,52 @@
+=== 1. Shapes ===
+cv: (9544, 11)
+job: (1167, 10)
+matches: (122560, 13)
+
+=== 2. Unique IDs & Coverage ===
+Unique candidates in cv: 9544
+Unique candidates in matches: 9532
+Missing candidates in cv: 0
+Unique jobs in job: 1167
+Unique jobs in matches: 1164
+Missing jobs in job: 0
+
+=== 3. Target (final_score) Stats ===
+count    122560.000000
+mean          0.585740
+std           0.036012
+min           0.430009
+25%           0.564059
+50%           0.586842
+75%           0.607529
+max           0.756099
+Name: final_score, dtype: float64
+Nulls in final_score: 0
+
+=== 4. Numeric Columns Stats ===
+       years_experience
+count       9544.000000
+mean           5.545054
+std            4.404667
+min            0.000000
+25%            3.000000
+50%            5.000000
+75%            8.000000
+max           31.000000
+       years_required
+count     1167.000000
+mean        14.300951
+std         12.626580
+min          0.000000
+25%          4.000000
+50%         10.000000
+75%         25.000000
+max         40.000000
+
+=== 5. Skills Sample ===
+cv clean_skills sample: ['["big data", "hadoop", "hive", "python", "mapreduce", "spark", "java", "machine learning", "cloud", "hdfs", "yarn", "core java", "data science", "c++", "data structures", "dbms", "rdbms", "informatica", "talend", "amazon redshift", "microsoft azure"]', '["data analysis", "data analytics", "business analysis", "sas", "powerbi", "tableau", "data visualization", "business analytics", "machine learning"]', '["software development", "machine learning", "deep learning", "risk assessment", "requirement gathering", "application support", "javascript", "python", "docker", "html", "hive", "css", "c++", "brand promotion", "campaign management", "field supervision", "merchandising", "promotional activities", "trade marketing", "unified payment interface", "risk prediction", "big data", "spark", "pyspark"]']
+job clean_skills sample: ['["financial management", "accounting", "gaap principles", "budgeting", "forecasting", "financial statement preparation", "cash flow management", "accounts payable", "internal controls", "risk management", "microsoft excel", "microsoft office suite", "negotiating skills", "attention to detail", "self-motivated", "results oriented", "confidentiality", "ethics and integrity", "investment oversight", "pension administration", "raiser s edge software", "pos systems", "consensus building"]', '["recruiting", "talent management", "compliance", "employee engagement programs", "conflict resolution", "human resources policies", "performance management", "employment law", "training and development", "benefits administration", "investigations", "integrity", "professionalism", "team collaboration", "adaptability", "confidentiality", "relationship building", "critical thinking", "empathy", "creativity", "payroll administration", "timekeeping", "data management", "applicant tracking systems", "negotiation", "occupational health and safety", "interviewing", "sourcing", "screening", "budget management"]', '["sales", "customer relationship management", "technical skills", "presentation skills", "merchandising", "computer skills", "professionalism", "judgment", "relationship building", "golf equipment knowledge", "order securing and renewing", "golf-related outside sales experience", "club fitting", "passion for golf"]']
+
+=== 6. Precomputed Embedding Check ===
+cv first embedding shape: (768,), dtype: float32
+job first embedding shape: (768,), dtype: float32

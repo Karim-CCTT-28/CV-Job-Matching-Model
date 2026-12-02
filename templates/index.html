@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV–Job Matching System</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    header {
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.6rem;
+      color: var(--accent);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 1.15rem;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    input[type="file"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    textarea {
+      min-height: 95px;
+      resize: vertical;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .file-list {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: var(--card-2);
+      border: 1px dashed var(--border);
+      font-size: 0.85rem;
+      color: var(--muted);
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .file-list ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text);
+    }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--accent);
+      color: #062033;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    button:hover:not(:disabled) {
+      opacity: 0.9;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .status.error {
+      color: var(--danger);
+    }
+
+    .results-section {
+      margin-top: 28px;
+      display: none;
+    }
+
+    .results-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--card-2);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .score-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #4ade80;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge {
+      display: inline-block;
+      margin: 2px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+
+    .method-tag {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>CV–Job Matching System</h1>
+      <p>Enter job details in the form and upload PDF resumes (text-based or scanned with OCR) to extract features, encode, and rank candidates.</p>
+    </header>
+
+    <form id="matchForm">
+      <div class="grid">
+        <!-- Job Details Form -->
+        <section class="panel">
+          <h2>1. Job Details</h2>
+
+          <div class="field">
+            <label for="job_title">Job Title *</label>
+            <input type="text" id="job_title" name="job_title" required placeholder="e.g., Backend Python Developer" />
+          </div>
+
+          <div class="field">
+            <label for="category">Category</label>
+            <input type="text" id="category" name="category" placeholder="e.g., INFORMATION-TECHNOLOGY" />
+          </div>
+
+          <div class="field">
+            <label for="years_required">Years Required</label>
+            <input type="number" id="years_required" name="years_required" step="0.5" min="0" value="2" />
+          </div>
+
+          <div class="field">
+            <label for="clean_skills">Required Skills</label>
+            <input type="text" id="clean_skills" name="clean_skills" placeholder="e.g., python, sql, fastapi, docker" />
+            <div class="hint">Separate skills with commas.</div>
+          </div>
+
+          <div class="field">
+            <label for="education_text">Education Requirement</label>
+            <input type="text" id="education_text" name="education_text" placeholder="e.g., B.Sc. in Computer Science" />
+          </div>
+
+          <div class="field">
+            <label for="job_text">Job Description</label>
+            <textarea id="job_text" name="job_text" placeholder="Enter responsibilities, requirements, and context..."></textarea>
+          </div>
+        </section>
+
+        <!-- PDF CVs Upload -->
+        <section class="panel">
+          <h2>2. Resume Files (PDF)</h2>
+
+          <div class="field">
+            <label for="cvs_files">Select one or more PDF files *</label>
+            <input type="file" id="cvs_files" name="cvs_files" accept=".pdf,application/pdf" multiple required />
+            <div class="hint">Extracts native PDF text per page and automatically falls back to OCR for scanned/image pages.</div>
+          </div>
+
+          <div class="file-list" id="fileListBox">
+            No files selected yet.
+          </div>
+
+          <div class="actions">
+            <button type="submit" id="submitBtn">Match Resumes</button>
+            <span class="status" id="statusText"></span>
+          </div>
+        </section>
+      </div>
+    </form>
+
+    <!-- Ranking Results -->
+    <section class="results-section" id="resultsSection">
+      <div class="results-header">
+        <h2 id="resultsTitle" style="margin: 0;">Ranking Results</h2>
+        <span class="status" id="resultsMeta"></span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Resume File</th>
+              <th>Predicted Score</th>
+              <th>Experience</th>
+              <th>Extracted Skills</th>
+              <th>Extraction Method</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000/match";
+
+    const form = document.getElementById("matchForm");
+    const fileInput = document.getElementById("cvs_files");
+    const fileListBox = document.getElementById("fileListBox");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusText = document.getElementById("statusText");
+    const resultsSection = document.getElementById("resultsSection");
+    const resultsTitle = document.getElementById("resultsTitle");
+    const resultsMeta = document.getElementById("resultsMeta");
+    const resultsBody = document.getElementById("resultsBody");
+
+    fileInput.addEventListener("change", () => {
+      const files = Array.from(fileInput.files || []);
+      if (!files.length) {
+        fileListBox.innerHTML = "No files selected yet.";
+        return;
+      }
+      const items = files.map((f) => {
+        const kb = (f.size / 1024).toFixed(1);
+        return `<li>${escapeHtml(f.name)} <span class="method-tag">(${kb} KB)</span></li>`;
+      }).join("");
+      fileListBox.innerHTML = `<strong>Selected files (${files.length}):</strong><ul>${items}</ul>`;
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const files = Array.from(fileInput.files || []);
+      if (!files.length) {
+        setStatus("Please select at least one PDF file.", true);
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("job_title", document.getElementById("job_title").value.trim());
+      formData.append("category", document.getElementById("category").value.trim());
+      formData.append("years_required", document.getElementById("years_required").value || "0");
+      formData.append("clean_skills", document.getElementById("clean_skills").value.trim());
+      formData.append("education_text", document.getElementById("education_text").value.trim());
+      formData.append("job_text", document.getElementById("job_text").value.trim());
+
+      for (const file of files) {
+        formData.append("cvs_files", file);
+      }
+
+      submitBtn.disabled = true;
+      setStatus("Uploading PDFs, running text/OCR extraction, encoding features, and scoring...", false);
+      resultsSection.style.display = "none";
+
+      try {
+        const response = await fetch(API_URL, {
+          method: "POST",
+          body: formData,
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.detail || "Server error while processing request.");
+        }
+
+        renderResults(data);
+        setStatus("Matching completed successfully.", false);
+      } catch (err) {
+        setStatus(err.message || "Failed to connect to the server.", true);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    function setStatus(msg, isError) {
+      statusText.textContent = msg;
+      statusText.className = isError ? "status error" : "status";
+    }
+
+    function renderResults(data) {
+      resultsTitle.textContent = `Ranking Results for: ${data.job_title}`;
+      resultsMeta.textContent = `Total resumes: ${data.total_cvs}`;
+      resultsBody.innerHTML = "";
+
+      for (const item of data.rankings || []) {
+        const skillsHtml = (item.extracted_skills || []).length
+          ? item.extracted_skills.map((s) => `<span class="badge">${escapeHtml(s)}</span>`).join("")
+          : `<span class="method-tag">No matched skills</span>`;
+
+        const methodsHtml = (item.extraction_methods || [])
+          .map((m) => `<span class="method-tag">${escapeHtml(m)}</span>`)
+          .join(" | ");
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>#${item.rank}</strong></td>
+          <td>${escapeHtml(item.candidate_file || "")}</td>
+          <td><span class="score-pill">${Number(item.predicted_score).toFixed(4)}</span></td>
+          <td>${Number(item.years_experience || 0)} yrs</td>
+          <td>${skillsHtml}</td>
+          <td>${methodsHtml || "-"}</td>
+        `;
+        resultsBody.appendChild(tr);
+      }
+
+      resultsSection.style.display = "block";
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>

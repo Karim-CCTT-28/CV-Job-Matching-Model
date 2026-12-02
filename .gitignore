@@ -1,0 +1,11 @@
+data/
+
+archive/
+test_cvs/
+
+__pycache__/
+*.pyc
+
+.venv/
+
+.ipynb_checkpoints/
