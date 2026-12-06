@@ -4,16 +4,50 @@ import numpy as np
 import pandas as pd
 from sklearn.dummy import DummyRegressor
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-
 from features import prepare_enhanced_splits
 from karim_model import KarimLinearRegression
 from split import load_raw_data, split_matches_by_candidate
+import matplotlib.pyplot as plt
+import numpy as np
 
 from sklearn.ensemble import HistGradientBoostingRegressor
 
 
+def compare_actual_pred(y_true , y_pred ):
+
+    plt.figure(figsize=(8, 6))
+
+    plt.scatter(
+        y_true,
+        y_pred,
+        alpha=0.5,
+        label="Predictions"
+    )
+
+    min_val = min(y_true.min(), y_pred.min())
+    max_val = max(y_true.max(), y_pred.max())
+
+    plt.plot(
+        [min_val, max_val],
+        [min_val, max_val],
+        color="red",
+        linestyle="--",
+        label="Perfect Prediction"
+    )
+
+    plt.xlabel("Actual final_score")
+    plt.ylabel("Predicted final_score")
+    plt.title("Actual vs Predicted")
+    plt.legend()
+    plt.grid(alpha=0.3)
+
+    plt.tight_layout()
+    plt.savefig(
+    "artifacts/actual_vs_predicted.png",
+    dpi=300,
+    bbox_inches="tight")
+    print("Save actual_vs_predicted.png")
 def compare_nonlinear_benchmark(X_train, y_train, X_val, y_val, X_test, y_test):
-    print("\n=== Step 3: Non-Linear Benchmark (HistGradientBoostingRegressor) ===")
     hgb = HistGradientBoostingRegressor(
         max_iter=300,
         learning_rate=0.05,
@@ -25,6 +59,7 @@ def compare_nonlinear_benchmark(X_train, y_train, X_val, y_val, X_test, y_test):
 
     evaluate_predictions(y_val, hgb.predict(X_val), "Val - HistGradientBoosting")
     evaluate_predictions(y_test, hgb.predict(X_test), "TEST - HistGradientBoosting")
+
 def evaluate_predictions(y_true, y_pred, name: str):
     mae = mean_absolute_error(y_true, y_pred)
     rmse = np.sqrt(mean_squared_error(y_true, y_pred))
@@ -33,7 +68,7 @@ def evaluate_predictions(y_true, y_pred, name: str):
     return {"model": name, "mae": mae, "rmse": rmse, "r2": r2}
 
 
-def main():
+def train():
     cv, job, matches = load_raw_data("data")
     train_df, val_df, test_df = split_matches_by_candidate(matches)
 
@@ -42,7 +77,6 @@ def main():
     )
     feature_names = artifacts["feature_names"]
 
-    print("=== Step 1: Validation Comparison (Cleaned Features + KarimLinearRegression) ===")
     dummy = DummyRegressor(strategy="mean").fit(X_train, y_train)
     evaluate_predictions(y_val, dummy.predict(X_val), "Dummy (Mean)")
 
@@ -87,7 +121,6 @@ def main():
     }).sort_values("coef", key=abs, ascending=False)
     print(coef_df.to_string(index=False))
 
-    print("\n=== Step 2: Final Evaluation on Hold-Out Test Set ===")
     test_preds = best_model.predict(X_test)
     evaluate_predictions(y_test, test_preds, f"TEST - {best_name}")
 
@@ -113,7 +146,8 @@ def main():
     print("compare_nonlinear_benchmark\n")
     compare_nonlinear_benchmark(X_train, y_train, X_val, y_val, X_test, y_test)
 
+    compare_actual_pred(y_test , test_preds)
 
-if __name__ == "__main__":
-    
-    main()
+
+
+

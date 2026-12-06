@@ -15,6 +15,10 @@ def split_matches_by_candidate(
     test_size: float = 0.15,
     random_state: int = 42,
 ):
+    """
+    set each candidate in a groub(train , valadtion , test) after this split matches rows by candidate
+    """
+
     unique_candidates = matches["candidate_id"].unique().tolist()
 
     train_val_cands, test_cands = train_test_split(
@@ -24,12 +28,12 @@ def split_matches_by_candidate(
     )
 
     rel_val_size = val_size / (1.0 - test_size)
+
     train_cands, val_cands = train_test_split(
         train_val_cands,
         test_size=rel_val_size,
         random_state=random_state,
     )
-
     train_df = matches[matches["candidate_id"].isin(train_cands)].copy()
     val_df = matches[matches["candidate_id"].isin(val_cands)].copy()
     test_df = matches[matches["candidate_id"].isin(test_cands)].copy()
