@@ -52,6 +52,19 @@
       font-size: 0.95rem;
     }
 
+    .about-model-link {
+      display: inline-block;
+      margin-top: 10px;
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .about-model-link:hover {
+      text-decoration: underline;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -272,6 +285,7 @@
     </header>
 
     <form id="matchForm">
+      <a class="about-model-link" href="/info">About the Model</a>
       <div class="grid">
         <!-- Job Details Form -->
         <section class="panel">

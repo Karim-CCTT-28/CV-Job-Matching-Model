@@ -3,11 +3,13 @@ from db import get_job_by_id, show_jobs
 import pymysql
 from db import get_connection
 import extract_cv
+from pathlib import Path
 from typing import Optional
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 import joblib
 import numpy as np
+from fastapi.responses import FileResponse
 from fastapi.templating import Jinja2Templates
 from fastapi import Request
 
@@ -22,6 +24,24 @@ def home(request: Request):
         request=request,
         name="index.html"
     )
+
+
+@app.get("/info")
+def info(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="info.html"
+    )
+
+
+@app.get("/assets/actual_vs_predicted.png")
+def actual_vs_predicted_chart():
+    chart_path = Path(__file__).resolve().parent / "artifacts" / "actual_vs_predicted.png"
+    if not chart_path.is_file():
+        raise HTTPException(status_code=404, detail="Evaluation chart not found.")
+    return FileResponse(chart_path, media_type="image/png")
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
