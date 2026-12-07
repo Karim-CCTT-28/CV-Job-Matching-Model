@@ -240,20 +240,47 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
+    #custom-div{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    #job_list {
+      flex: 0 1 240px;
+      width: auto;
+      min-width: 170px;
+      max-width: 240px;
+      height: 42px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+    #custom-div button{
+      width: auto;
+      height: auto;
+    }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>CV–Job Matching System</h1>
-      <p>Enter job details in the form and upload PDF resumes (text-based or scanned with OCR) to extract features, encode, and rank candidates.</p>
+      <h1>CV-Job Matching System</h1>
     </header>
 
     <form id="matchForm">
       <div class="grid">
         <!-- Job Details Form -->
         <section class="panel">
-          <h2>1. Job Details</h2>
+          <div id="custom-div">
+
+            <h2>1. Job Details</h2>
+            <!-- <button id="job_list" type="button">Jobs List</button> -->
+            <select name="" id="job_list"></select>
+          </div>
 
           <div class="field">
             <label for="job_title">Job Title *</label>
@@ -261,30 +288,32 @@
           </div>
 
           <div class="field">
-            <label for="category">Category</label>
+            <label for="category" required>Category *</label>
             <input type="text" id="category" name="category" placeholder="e.g., INFORMATION-TECHNOLOGY" />
           </div>
 
           <div class="field">
-            <label for="years_required">Years Required</label>
-            <input type="number" id="years_required" name="years_required" step="0.5" min="0" value="2" />
+            <label for="years_required">Years Required *</label>
+            <input required type="number" id="years_required" name="years_required" step="0.5" min="0" value="2" />
           </div>
 
           <div class="field">
-            <label for="clean_skills">Required Skills</label>
-            <input type="text" id="clean_skills" name="clean_skills" placeholder="e.g., python, sql, fastapi, docker" />
+            <label for="clean_skills">Required Skills *</label>
+            <input required type="text" id="clean_skills" name="clean_skills" placeholder="e.g., python, sql, fastapi, docker" />
             <div class="hint">Separate skills with commas.</div>
           </div>
 
           <div class="field">
-            <label for="education_text">Education Requirement</label>
-            <input type="text" id="education_text" name="education_text" placeholder="e.g., B.Sc. in Computer Science" />
+            <label for="education_text">Education Requirement *</label>
+            <input required type="text" id="education_text" name="education_text" placeholder="e.g., B.Sc. in Computer Science" />
           </div>
 
           <div class="field">
-            <label for="job_text">Job Description</label>
-            <textarea id="job_text" name="job_text" placeholder="Enter responsibilities, requirements, and context..."></textarea>
+            <label for="job_text">Job Description *</label>
+            <textarea required id="job_text" name="job_text" placeholder="Enter responsibilities, requirements, and context..."></textarea>
           </div>
+
+          <button id="saveJobBtn">Save Job Description</button>
         </section>
 
         <!-- PDF CVs Upload -->
@@ -294,7 +323,6 @@
           <div class="field">
             <label for="cvs_files">Select one or more PDF files *</label>
             <input type="file" id="cvs_files" name="cvs_files" accept=".pdf,application/pdf" multiple required />
-            <div class="hint">Extracts native PDF text per page and automatically falls back to OCR for scanned/image pages.</div>
           </div>
 
           <div class="file-list" id="fileListBox">
@@ -308,6 +336,8 @@
         </section>
       </div>
     </form>
+
+  
 
     <!-- Ranking Results -->
     <section class="results-section" id="resultsSection">
@@ -336,8 +366,10 @@
 
   <script>
     const API_URL = "http://127.0.0.1:8000/match";
+    const JOBS_URL = "http://127.0.0.1:8000/jobs";
 
     const form = document.getElementById("matchForm");
+    const jobList = document.getElementById("job_list");
     const fileInput = document.getElementById("cvs_files");
     const fileListBox = document.getElementById("fileListBox");
     const submitBtn = document.getElementById("submitBtn");
@@ -346,6 +378,48 @@
     const resultsTitle = document.getElementById("resultsTitle");
     const resultsMeta = document.getElementById("resultsMeta");
     const resultsBody = document.getElementById("resultsBody");
+
+    async function loadJobs() {
+      try {
+        const response = await fetch(JOBS_URL);
+        const jobs = await response.json();
+        if (!response.ok) {
+          throw new Error(jobs.detail || "Unable to load saved jobs.");
+        }
+
+        jobList.replaceChildren(new Option("Select a saved job", ""));
+        for (const job of jobs) {
+          jobList.add(new Option(job.job_title, job.id));
+        }
+      } catch (err) {
+        setStatus(err.message || "Unable to load saved jobs.", true);
+      }
+    }
+
+    jobList.addEventListener("change", async () => {
+      const selectedJobId = jobList.value;
+      if (!selectedJobId) return;
+
+      try {
+        const response = await fetch(`${JOBS_URL}/${encodeURIComponent(selectedJobId)}`);
+        const job = await response.json();
+        if (!response.ok) {
+          throw new Error(job.detail || "Unable to load selected job.");
+        }
+
+        document.getElementById("job_title").value = job.job_title || "";
+        document.getElementById("category").value = job.category || "";
+        document.getElementById("years_required").value = job.years_required ?? 0;
+        document.getElementById("clean_skills").value = job.clean_skills || "";
+        document.getElementById("education_text").value = job.education_text || "";
+        document.getElementById("job_text").value = job.job_text || "";
+        setStatus(`Loaded saved job: ${job.job_title}`, false);
+      } catch (err) {
+        setStatus(err.message || "Unable to load selected job.", true);
+      }
+    });
+
+    loadJobs();
 
     fileInput.addEventListener("change", () => {
       const files = Array.from(fileInput.files || []);
@@ -446,6 +520,50 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
+
+
+
+const SAVE_JOB_URL = "http://127.0.0.1:8000/save-job";
+const saveJobBtn = document.getElementById("saveJobBtn");
+
+saveJobBtn.addEventListener("click", async () => {
+
+  const payload = {
+    job_title: document.getElementById("job_title").value.trim(),
+    category: document.getElementById("category").value.trim(),
+    years_required: parseFloat(document.getElementById("years_required").value || "0"),
+    clean_skills: document.getElementById("clean_skills").value.trim(),
+    education_text: document.getElementById("education_text").value.trim(),
+    job_text: document.getElementById("job_text").value.trim(),
+  };
+
+  saveJobBtn.disabled = true;
+  setStatus("Saving job description to MariaDB...", false);
+
+  try {
+    const response = await fetch(SAVE_JOB_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = await response.json();
+    if (!response.ok) {
+      throw new Error(data.detail || "Failed to save job to MariaDB.");
+    }
+
+    await loadJobs();
+    jobList.value = String(data.job_id);
+    jobList.dispatchEvent(new Event("change"));
+    setStatus(`${data.message} (ID: ${data.job_id})`, false);
+  } catch (err) {
+    setStatus(err.message || "Error connecting to backend.", true);
+  } finally {
+    saveJobBtn.disabled = false;
+  }
+});
   </script>
 </body>
 </html>

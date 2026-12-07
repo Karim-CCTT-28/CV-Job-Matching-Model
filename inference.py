@@ -138,12 +138,3 @@ class CVJobMatcher:
         }
 
 
-if __name__ == "__main__":
-    cv = pd.read_csv("data/cv.csv")
-    job = pd.read_csv("data/job.csv")
-
-    matcher = CVJobMatcher()
-    result = matcher.predict_pair(cv.iloc[0].to_dict(), job.iloc[0].to_dict())
-    print("Predicted final_score:", round(result["predicted_score"], 6))
-    for k, v in result["features"].items():
-        print(f"  {k}: {v:.4f}")
